@@ -24,6 +24,20 @@
             lista.Eliminar(2);
             lista.Mostrar();
 
+            Console.WriteLine("\nANÁLISIS NUMÉRICO");
+
+            Console.WriteLine("Números pares:");
+            lista.ObtenerPares();
+
+            Console.WriteLine("Números primos:");
+            lista.ObtenerPrimos();
+
+            Console.WriteLine("\nCOMPROBAR SI UN NÚMERO ES PAR");
+            Console.WriteLine("El 20 es par: " + lista.EsPar(20));
+
+            Console.WriteLine("\nCOMPROBAR SI UN NÚMERO ES PRIMO");
+            Console.WriteLine("El 7 es primo: " + lista.EsPrimo(7));
+
             Console.ReadKey();
         }
     }

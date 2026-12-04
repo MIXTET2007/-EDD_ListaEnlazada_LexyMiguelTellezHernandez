@@ -133,5 +133,82 @@ namespace EDD_ListaEnlazada
 
             Console.WriteLine("null");
         }
+
+        //commit 3
+
+
+        public bool EsPar(int numero)
+        {
+            return numero % 2 == 0;
+        }
+
+        public bool EsPrimo(int numero)
+        {
+            if (numero < 2)
+            {
+                return false;
+            }
+
+            for (int i = 2; i <= numero / i; i++)
+            {
+                if (numero % i == 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public void ObtenerPares()
+        {
+            Nodo? actual = primero;
+            bool encontrado = false;
+
+            while (actual != null)
+            {
+                if (EsPar(actual.Dato))
+                {
+                    Console.Write(actual.Dato + " ");
+                    encontrado = true;
+                }
+
+                actual = actual.Siguiente;
+            }
+
+            if (!encontrado)
+            {
+                Console.Write("No hay números pares.");
+            }
+
+            Console.WriteLine();
+        }
+
+        public void ObtenerPrimos()
+        {
+            Nodo? actual = primero;
+            bool encontrado = false;
+
+            while (actual != null)
+            {
+                if (EsPrimo(actual.Dato))
+                {
+                    Console.Write(actual.Dato + " ");
+                    encontrado = true;
+                }
+
+                actual = actual.Siguiente;
+            }
+
+            if (!encontrado)
+            {
+                Console.Write("No hay números primos.");
+            }
+
+            Console.WriteLine();
+        }
+
+
     }
+
 }
