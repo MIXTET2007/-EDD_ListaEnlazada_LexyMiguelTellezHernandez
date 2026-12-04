@@ -1,0 +1,137 @@
+﻿using EDD_ListaEnlazada;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace EDD_ListaEnlazada
+{
+    internal class ListaEnlazada
+    {
+        private Nodo? primero;
+        private int cantidad;
+
+        public ListaEnlazada()
+        {
+            primero = null;
+            cantidad = 0;
+        }
+
+        public void Agregar(int dato)
+        {
+            Nodo nuevo = new Nodo(dato);
+
+            if (primero == null)
+            {
+                primero = nuevo;
+            }
+            else
+            {
+                Nodo actual = primero;
+
+                while (actual.Siguiente != null)
+                {
+                    actual = actual.Siguiente;
+                }
+
+                actual.Siguiente = nuevo;
+            }
+
+            cantidad++;
+        }
+
+        public void Insertar(int dato, int posicion)
+        {
+            if (posicion < 0 || posicion > cantidad)
+            {
+                Console.WriteLine("Posición no válida.");
+                return;
+            }
+
+            Nodo nuevo = new Nodo(dato);
+
+            if (posicion == 0)
+            {
+                nuevo.Siguiente = primero;
+                primero = nuevo;
+            }
+            else
+            {
+                Nodo actual = primero!;
+
+                for (int i = 0; i < posicion - 1; i++)
+                {
+                    actual = actual.Siguiente!;
+                }
+
+                nuevo.Siguiente = actual.Siguiente;
+                actual.Siguiente = nuevo;
+            }
+
+            cantidad++;
+        }
+
+        public void Eliminar(int posicion)
+        {
+            if (posicion < 0 || posicion >= cantidad)
+            {
+                Console.WriteLine("Posición no válida.");
+                return;
+            }
+
+            if (posicion == 0)
+            {
+                primero = primero!.Siguiente;
+            }
+            else
+            {
+                Nodo actual = primero!;
+
+                for (int i = 0; i < posicion - 1; i++)
+                {
+                    actual = actual.Siguiente!;
+                }
+
+                actual.Siguiente = actual.Siguiente!.Siguiente;
+            }
+
+            cantidad--;
+        }
+
+        public void Modificar(int posicion, int nuevoDato)
+        {
+            if (posicion < 0 || posicion >= cantidad)
+            {
+                Console.WriteLine("Posición no válida.");
+                return;
+            }
+
+            Nodo actual = primero!;
+
+            for (int i = 0; i < posicion; i++)
+            {
+                actual = actual.Siguiente!;
+            }
+
+            actual.Dato = nuevoDato;
+        }
+
+        public void Mostrar()
+        {
+            if (primero == null)
+            {
+                Console.WriteLine("La lista está vacía.");
+                return;
+            }
+
+            Nodo? actual = primero;
+
+            while (actual != null)
+            {
+                Console.Write(actual.Dato + " -> ");
+                actual = actual.Siguiente;
+            }
+
+            Console.WriteLine("null");
+        }
+    }
+}
