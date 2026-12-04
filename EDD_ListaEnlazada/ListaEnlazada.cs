@@ -208,7 +208,72 @@ namespace EDD_ListaEnlazada
             Console.WriteLine();
         }
 
+        public int BusquedaSecuencial(int dato)
+        {
+            Nodo? actual = primero;
+            int posicion = 0;
 
+            while (actual != null)
+            {
+                if (actual.Dato == dato)
+                {
+                    return posicion;
+                }
+
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            return -1;
+        }
+
+        public int BusquedaSecuencialMejorada(int dato)
+        {
+            if (primero == null)
+            {
+                return -1;
+            }
+
+            Nodo? actual = primero;
+            int posicion = 0;
+
+            while (actual != null && actual.Dato != dato)
+            {
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            if (actual != null)
+            {
+                return posicion;
+            }
+
+            return -1;
+        }
+
+        public void BuscarTodos(int dato)
+        {
+            Nodo? actual = primero;
+            int posicion = 0;
+            bool encontrado = false;
+
+            while (actual != null)
+            {
+                if (actual.Dato == dato)
+                {
+                    Console.WriteLine("Dato encontrado en la posición: " + posicion);
+                    encontrado = true;
+                }
+
+                actual = actual.Siguiente;
+                posicion++;
+            }
+
+            if (!encontrado)
+            {
+                Console.WriteLine("El dato no se encuentra en la lista.");
+            }
+        }
     }
 
 }

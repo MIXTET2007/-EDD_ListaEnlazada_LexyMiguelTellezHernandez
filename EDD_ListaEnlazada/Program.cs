@@ -38,6 +38,33 @@
             Console.WriteLine("\nCOMPROBAR SI UN NÚMERO ES PRIMO");
             Console.WriteLine("El 7 es primo: " + lista.EsPrimo(7));
 
+            Console.WriteLine("\nBÚSQUEDA SECUENCIAL");
+            int posicion = lista.BusquedaSecuencial(99);
+
+            if (posicion != -1)
+            {
+                Console.WriteLine("Elemento encontrado en la posición: " + posicion);
+            }
+            else
+            {
+                Console.WriteLine("Elemento no encontrado.");
+            }
+
+            Console.WriteLine("\nBÚSQUEDA SECUENCIAL MEJORADA");
+            int posicionMejorada = lista.BusquedaSecuencialMejorada(40);
+
+            if (posicionMejorada != -1)
+            {
+                Console.WriteLine("Elemento encontrado en la posición: " + posicionMejorada);
+            }
+            else
+            {
+                Console.WriteLine("Elemento no encontrado.");
+            }
+
+            Console.WriteLine("\nBUSCAR TODOS");
+            lista.BuscarTodos(10);
+
             Console.ReadKey();
         }
     }
