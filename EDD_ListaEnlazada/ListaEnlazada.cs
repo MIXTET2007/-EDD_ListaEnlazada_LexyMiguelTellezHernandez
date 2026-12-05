@@ -5,43 +5,52 @@ using System.Text;
 
 namespace EDD_ListaEnlazada
 {
-    internal class ListaEnlazada
+    internal class MiListaEnlazada
     {
-        private Nodo? primero;
-        private int cantidad;
+        private Nodo? _inicio;
+        private Nodo? _fin;
+        private int _cantidad;
 
-        public ListaEnlazada()
+        public MiListaEnlazada()
         {
-            primero = null;
-            cantidad = 0;
+            _inicio = null;
+            _fin = null;
+            _cantidad = 0;
         }
 
+        public bool EstaVacia
+        {
+            get { return _inicio == null; }
+        }
+
+        public int Cantidad
+        {
+            get { return _cantidad; }
+        }
+
+        // AGREGAR
         public void Agregar(int dato)
         {
             Nodo nuevo = new Nodo(dato);
 
-            if (primero == null)
+            if (_inicio == null)
             {
-                primero = nuevo;
+                _inicio = nuevo;
+                _fin = nuevo;
             }
             else
             {
-                Nodo actual = primero;
-
-                while (actual.Siguiente != null)
-                {
-                    actual = actual.Siguiente;
-                }
-
-                actual.Siguiente = nuevo;
+                _fin!.Siguiente = nuevo;
+                _fin = nuevo;
             }
 
-            cantidad++;
+            _cantidad++;
         }
 
+        // INSERTAR
         public void Insertar(int dato, int posicion)
         {
-            if (posicion < 0 || posicion > cantidad)
+            if (posicion < 0 || posicion > _cantidad)
             {
                 Console.WriteLine("Posición no válida.");
                 return;
@@ -51,28 +60,33 @@ namespace EDD_ListaEnlazada
 
             if (posicion == 0)
             {
-                nuevo.Siguiente = primero;
-                primero = nuevo;
+                nuevo.Siguiente = _inicio;
+                _inicio = nuevo;
+
+                if (_fin == null)
+                    _fin = nuevo;
             }
             else
             {
-                Nodo actual = primero!;
+                Nodo actual = _inicio!;
 
                 for (int i = 0; i < posicion - 1; i++)
-                {
                     actual = actual.Siguiente!;
-                }
 
                 nuevo.Siguiente = actual.Siguiente;
                 actual.Siguiente = nuevo;
+
+                if (nuevo.Siguiente == null)
+                    _fin = nuevo;
             }
 
-            cantidad++;
+            _cantidad++;
         }
 
+        // ELIMINAR POR POSICIÓN
         public void Eliminar(int posicion)
         {
-            if (posicion < 0 || posicion >= cantidad)
+            if (posicion < 0 || posicion >= _cantidad)
             {
                 Console.WriteLine("Posición no válida.");
                 return;
@@ -80,145 +94,210 @@ namespace EDD_ListaEnlazada
 
             if (posicion == 0)
             {
-                primero = primero!.Siguiente;
+                _inicio = _inicio!.Siguiente;
+
+                if (_inicio == null)
+                    _fin = null;
             }
             else
             {
-                Nodo actual = primero!;
+                Nodo actual = _inicio!;
 
                 for (int i = 0; i < posicion - 1; i++)
-                {
                     actual = actual.Siguiente!;
-                }
 
                 actual.Siguiente = actual.Siguiente!.Siguiente;
+
+                if (actual.Siguiente == null)
+                    _fin = actual;
             }
 
-            cantidad--;
+            _cantidad--;
+            Console.WriteLine("Elemento eliminado correctamente.");
         }
 
-        public void Modificar(int posicion, int nuevoDato)
+        // ELIMINAR POR VALOR
+        public void EliminarPorValor(int valor)
         {
-            if (posicion < 0 || posicion >= cantidad)
-            {
-                Console.WriteLine("Posición no válida.");
-                return;
-            }
-
-            Nodo actual = primero!;
-
-            for (int i = 0; i < posicion; i++)
-            {
-                actual = actual.Siguiente!;
-            }
-
-            actual.Dato = nuevoDato;
-        }
-
-        public void Mostrar()
-        {
-            if (primero == null)
+            if (EstaVacia)
             {
                 Console.WriteLine("La lista está vacía.");
                 return;
             }
 
-            Nodo? actual = primero;
-
-            while (actual != null)
+            if (_inicio!.Dato == valor)
             {
-                Console.Write(actual.Dato + " -> ");
+                _inicio = _inicio.Siguiente;
+
+                if (_inicio == null)
+                    _fin = null;
+
+                _cantidad--;
+                Console.WriteLine("Elemento eliminado correctamente.");
+                return;
+            }
+
+            Nodo actual = _inicio;
+
+            while (actual.Siguiente != null &&
+                   actual.Siguiente.Dato != valor)
+            {
                 actual = actual.Siguiente;
             }
 
-            Console.WriteLine("null");
+            if (actual.Siguiente == null)
+            {
+                Console.WriteLine("El valor no se encuentra en la lista.");
+                return;
+            }
+
+            actual.Siguiente = actual.Siguiente.Siguiente;
+
+            if (actual.Siguiente == null)
+                _fin = actual;
+
+            _cantidad--;
+            Console.WriteLine("Elemento eliminado correctamente.");
         }
 
-        //commit 3
+        // CAMBIAR
+        public void Cambiar(int posicion, int nuevoDato)
+        {
+            if (posicion < 0 || posicion >= _cantidad)
+            {
+                Console.WriteLine("Posición no válida.");
+                return;
+            }
 
+            Nodo actual = _inicio!;
 
+            for (int i = 0; i < posicion; i++)
+                actual = actual.Siguiente!;
+
+            actual.Dato = nuevoDato;
+            Console.WriteLine("Elemento modificado correctamente.");
+        }
+
+        // COMPATIBILIDAD
+        public void Modificar(int posicion, int nuevoDato)
+        {
+            Cambiar(posicion, nuevoDato);
+        }
+
+        // LLENAR ALEATORIAMENTE
+        public void Llenar(int cantidad, int minimo, int maximo)
+        {
+            if (cantidad < 0 || minimo > maximo)
+            {
+                Console.WriteLine("Datos no válidos.");
+                return;
+            }
+
+            _inicio = null;
+            _fin = null;
+            _cantidad = 0;
+
+            Random aleatorio = new Random();
+
+            for (int i = 0; i < cantidad; i++)
+            {
+                int numero = (int)aleatorio.NextInt64(
+                    (long)minimo, (long)maximo + 1);
+
+                Agregar(numero);
+            }
+        }
+
+        // CONVERTIR LISTA A TEXTO
+        public override string ToString()
+        {
+            if (EstaVacia)
+                return "La lista está vacía.";
+
+            StringBuilder resultado = new StringBuilder();
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                resultado.Append(actual.Dato);
+                resultado.Append(" -> ");
+                actual = actual.Siguiente;
+            }
+
+            resultado.Append("null");
+            return resultado.ToString();
+        }
+
+        public void Mostrar()
+        {
+            Console.WriteLine(ToString());
+        }
+
+        // DETERMINAR SI ES PAR
         public bool EsPar(int numero)
         {
             return numero % 2 == 0;
         }
 
+        // DETERMINAR SI ES PRIMO
         public bool EsPrimo(int numero)
         {
             if (numero < 2)
-            {
                 return false;
-            }
 
             for (int i = 2; i <= numero / i; i++)
             {
                 if (numero % i == 0)
-                {
                     return false;
-                }
             }
 
             return true;
         }
 
-        public void ObtenerPares()
+        // OBTENER PARES
+        public MiListaEnlazada ObtenerPares()
         {
-            Nodo? actual = primero;
-            bool encontrado = false;
+            MiListaEnlazada pares = new MiListaEnlazada();
+            Nodo? actual = _inicio;
 
             while (actual != null)
             {
                 if (EsPar(actual.Dato))
-                {
-                    Console.Write(actual.Dato + " ");
-                    encontrado = true;
-                }
+                    pares.Agregar(actual.Dato);
 
                 actual = actual.Siguiente;
             }
 
-            if (!encontrado)
-            {
-                Console.Write("No hay números pares.");
-            }
-
-            Console.WriteLine();
+            return pares;
         }
 
-        public void ObtenerPrimos()
+        // OBTENER PRIMOS
+        public MiListaEnlazada ObtenerPrimos()
         {
-            Nodo? actual = primero;
-            bool encontrado = false;
+            MiListaEnlazada primos = new MiListaEnlazada();
+            Nodo? actual = _inicio;
 
             while (actual != null)
             {
                 if (EsPrimo(actual.Dato))
-                {
-                    Console.Write(actual.Dato + " ");
-                    encontrado = true;
-                }
+                    primos.Agregar(actual.Dato);
 
                 actual = actual.Siguiente;
             }
 
-            if (!encontrado)
-            {
-                Console.Write("No hay números primos.");
-            }
-
-            Console.WriteLine();
+            return primos;
         }
 
-        public int BusquedaSecuencial(int dato)
+        // BÚSQUEDA SECUENCIAL
+        public int BusquedaSecuencial(int valor)
         {
-            Nodo? actual = primero;
+            Nodo? actual = _inicio;
             int posicion = 0;
 
             while (actual != null)
             {
-                if (actual.Dato == dato)
-                {
+                if (actual.Dato == valor)
                     return posicion;
-                }
 
                 actual = actual.Siguiente;
                 posicion++;
@@ -227,52 +306,131 @@ namespace EDD_ListaEnlazada
             return -1;
         }
 
-        public int BusquedaSecuencialMejorada(int dato)
+        // BÚSQUEDA SECUENCIAL MEJORADA
+        public int BusquedaSecuencialMejorada(
+            int valor, out int comparaciones)
         {
-            if (primero == null)
-            {
-                return -1;
-            }
-
-            Nodo? actual = primero;
+            Nodo? actual = _inicio;
             int posicion = 0;
-
-            while (actual != null && actual.Dato != dato)
-            {
-                actual = actual.Siguiente;
-                posicion++;
-            }
-
-            if (actual != null)
-            {
-                return posicion;
-            }
-
-            return -1;
-        }
-
-        public void BuscarTodos(int dato)
-        {
-            Nodo? actual = primero;
-            int posicion = 0;
-            bool encontrado = false;
+            comparaciones = 0;
 
             while (actual != null)
             {
-                if (actual.Dato == dato)
-                {
-                    Console.WriteLine("Dato encontrado en la posición: " + posicion);
-                    encontrado = true;
-                }
+                comparaciones++;
+
+                if (actual.Dato == valor)
+                    return posicion;
 
                 actual = actual.Siguiente;
                 posicion++;
             }
 
-            if (!encontrado)
+            return -1;
+        }
+
+        // BUSCAR TODAS LAS APARICIONES Y DEVOLVER SUS POSICIONES
+        public MiListaEnlazada BuscarTodos(int valor)
+        {
+            MiListaEnlazada posiciones = new MiListaEnlazada();
+            Nodo? actual = _inicio;
+            int posicion = 0;
+
+            while (actual != null)
             {
-                Console.WriteLine("El dato no se encuentra en la lista.");
+                if (actual.Dato == valor)
+                    posiciones.Agregar(posicion);
+
+                actual = actual.Siguiente;
+                posicion++;
             }
+
+            return posiciones;
+        }
+
+        // ORDENAMIENTO BURBUJA
+        public void OrdenamientoBurbuja()
+        {
+            for (int i = 0; i < _cantidad - 1; i++)
+            {
+                Nodo? actual = _inicio;
+
+                while (actual != null && actual.Siguiente != null)
+                {
+                    if (actual.Dato > actual.Siguiente.Dato)
+                    {
+                        int auxiliar = actual.Dato;
+                        actual.Dato = actual.Siguiente.Dato;
+                        actual.Siguiente.Dato = auxiliar;
+                    }
+
+                    actual = actual.Siguiente;
+                }
+            }
+        }
+
+        // ORDENAMIENTO POR SELECCIÓN
+        public void OrdenamientoSeleccion()
+        {
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                Nodo menor = actual;
+                Nodo? siguiente = actual.Siguiente;
+
+                while (siguiente != null)
+                {
+                    if (siguiente.Dato < menor.Dato)
+                        menor = siguiente;
+
+                    siguiente = siguiente.Siguiente;
+                }
+
+                int auxiliar = actual.Dato;
+                actual.Dato = menor.Dato;
+                menor.Dato = auxiliar;
+
+                actual = actual.Siguiente;
+            }
+        }
+
+        // ORDENAMIENTO POR INSERCIÓN
+        public void OrdenamientoInsercion()
+        {
+            Nodo? ordenada = null;
+            Nodo? actual = _inicio;
+
+            while (actual != null)
+            {
+                Nodo? siguiente = actual.Siguiente;
+
+                if (ordenada == null || actual.Dato < ordenada.Dato)
+                {
+                    actual.Siguiente = ordenada;
+                    ordenada = actual;
+                }
+                else
+                {
+                    Nodo posicion = ordenada;
+
+                    while (posicion.Siguiente != null &&
+                           posicion.Siguiente.Dato <= actual.Dato)
+                    {
+                        posicion = posicion.Siguiente;
+                    }
+
+                    actual.Siguiente = posicion.Siguiente;
+                    posicion.Siguiente = actual;
+                }
+
+                actual = siguiente;
+            }
+
+            _inicio = ordenada;
+            _fin = _inicio;
+
+            while (_fin != null && _fin.Siguiente != null)
+                _fin = _fin.Siguiente;
         }
     }
 
